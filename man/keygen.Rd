@@ -7,6 +7,7 @@
 \alias{ec_keygen}
 \alias{x25519_keygen}
 \alias{ed25519_keygen}
+\alias{mldsa_keygen}
 \title{Generate Key pair}
 \usage{
 rsa_keygen(bits = 2048)
@@ -18,11 +19,16 @@ ec_keygen(curve = c("P-256", "P-384", "P-521"))
 x25519_keygen()
 
 ed25519_keygen()
+
+mldsa_keygen(variant = c("ML-DSA-65", "ML-DSA-44", "ML-DSA-87"))
 }
 \arguments{
 \item{bits}{bitsize of the generated RSA/DSA key}
 
 \item{curve}{which NIST curve to use}
+
+\item{variant}{which ML-DSA (FIPS 204) parameter set to use.
+Requires OpenSSL 3.5 or newer, see \code{\link[=openssl_config]{openssl_config()}}.}
 }
 \description{
 The \code{keygen} functions generate a random private key. Use \code{as.list(key)$pubkey}

@@ -8,11 +8,14 @@
 #' option, or setting an environment variable `OPENSSL_FORCE_FIPS_MODE=1`.
 #' The `fips_mode()` function shows if FIPS is currently enforced.
 #'
+#' The "mldsa" flag indicates support for post-quantum ML-DSA (FIPS 204)
+#' signatures, which requires OpenSSL 3.5 or newer.
+#'
 #' @export
 #' @useDynLib openssl R_openssl_config
 openssl_config <- function(){
   out <- .Call(R_openssl_config)
-  structure(out, names = c("version", "ec", "x25519", "fips"))
+  structure(out, names = c("version", "ec", "x25519", "fips", "mldsa"))
 }
 
 #' @rdname openssl_config

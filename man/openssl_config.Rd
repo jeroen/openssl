@@ -18,4 +18,7 @@ supported, but it does not mean that it is currently enforced. If
 supported, it can be enabled in several ways, such as a kernel
 option, or setting an environment variable \code{OPENSSL_FORCE_FIPS_MODE=1}.
 The \code{fips_mode()} function shows if FIPS is currently enforced.
+
+The "mldsa" flag indicates support for post-quantum ML-DSA (FIPS 204)
+signatures, which requires OpenSSL 3.5 or newer.
 }

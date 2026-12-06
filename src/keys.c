@@ -90,6 +90,12 @@ SEXP R_pubkey_type(SEXP input){
   if(!pkey)
     return R_NilValue;
   const char *keytype;
+#ifdef HAS_MLDSA
+  if(EVP_PKEY_is_a(pkey, "ML-DSA-44") || EVP_PKEY_is_a(pkey, "ML-DSA-65") || EVP_PKEY_is_a(pkey, "ML-DSA-87")){
+    EVP_PKEY_free(pkey);
+    return Rf_mkString("mldsa");
+  }
+#endif
   switch(EVP_PKEY_base_id(pkey)){
   case EVP_PKEY_RSA:
     keytype = "rsa";
@@ -135,6 +141,13 @@ SEXP R_pubkey_bitsize(SEXP input){
     return R_NilValue;
   int size = 0;
   const BIGNUM * val;
+#ifdef HAS_MLDSA
+  if(EVP_PKEY_is_a(pkey, "ML-DSA-44") || EVP_PKEY_is_a(pkey, "ML-DSA-65") || EVP_PKEY_is_a(pkey, "ML-DSA-87")){
+    size = EVP_PKEY_get_security_bits(pkey);
+    EVP_PKEY_free(pkey);
+    return Rf_ScalarInteger(size);
+  }
+#endif
   switch(EVP_PKEY_base_id(pkey)){
   case EVP_PKEY_RSA:
     MY_RSA_get0_key(EVP_PKEY_get1_RSA(pkey), &val, NULL, NULL);

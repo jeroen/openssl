@@ -73,13 +73,25 @@ pubkey_verify_cert <- function(cert, pubkey){
 #' @rdname certificates
 #' @details The `ca_bundle()` function first looks for the default CA bundle
 #' of the system libssl, which may be overridden with the `SSL_CERT_FILE`
-#' environment variable. If no system bundle is found, it falls back on the
-#' Mozilla CA bundle that was downloaded from <https://curl.se/ca/cacert.pem>
-#' when the package was installed.
+#' environment variable. If no bundle file exists, it reads the certificates
+#' from the default CA directory (e.g. `/etc/pki/tls/certs` on Fedora), which
+#' may be overridden with `SSL_CERT_DIR`. If no system certificates are found,
+#' it falls back on the Mozilla CA bundle that was downloaded from
+#' <https://curl.se/ca/cacert.pem> when the package was installed.
 ca_bundle <- function(){
-  for(path in ca_bundle_paths()){
-    if(nzchar(path) && isTRUE(file.size(path) > 0)){
-      bundle <- tryCatch(read_cert_bundle(path), error = function(e) NULL)
+  defaults <- default_cert_file()
+  file_env <- Sys.getenv(defaults[1])
+  dir_env <- Sys.getenv(defaults[3])
+  sources <- list(
+    list(file_env, read_bundle_file),
+    list(dir_env, read_bundle_dir),
+    list(defaults[2], read_bundle_file),
+    list(defaults[4], read_bundle_dir),
+    list(system.file("cacert.pem", package = "openssl"), read_bundle_file)
+  )
+  for(src in sources){
+    if(nzchar(src[[1]])){
+      bundle <- tryCatch(src[[2]](src[[1]]), error = function(e) NULL)
       if(length(bundle))
         return(bundle)
     }
@@ -87,9 +99,19 @@ ca_bundle <- function(){
   stop("No CA bundle found on this system. Set SSL_CERT_FILE to the path of a CA bundle.")
 }
 
-ca_bundle_paths <- function(){
-  files <- default_cert_file()
-  c(Sys.getenv(files[1]), files[2], system.file("cacert.pem", package = "openssl"))
+read_bundle_file <- function(path){
+  if(isTRUE(file.size(path) > 0))
+    read_cert_bundle(path)
+}
+
+# Same lookup as OpenSSL: certs are stored as <subject-hash>.<n> in the dir(s)
+read_bundle_dir <- function(path){
+  dirs <- strsplit(path, .Platform$path.sep, fixed = TRUE)[[1]]
+  files <- list.files(dirs[dir.exists(dirs)], pattern = "^[0-9a-f]{8}\\.[0-9]+$", full.names = TRUE)
+  certs <- unlist(lapply(files, function(x){
+    tryCatch(read_cert_bundle(x), error = function(e) NULL)
+  }), recursive = FALSE)
+  certs[!duplicated(certs)]
 }
 
 #' @useDynLib openssl R_default_cert_file

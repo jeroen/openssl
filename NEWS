@@ -4,6 +4,8 @@
  - New aes_keywrap() and aes_keyunwrap() functions (RFC 3394) (#148)
  - The oaep parameter of rsa_encrypt() and rsa_decrypt() now accepts a hash name, e.g. "sha256" (#149)
  - Fix reading PKCS12 files with an empty password (#144)
+ - ca_bundle() now also reads certificates from the system CA directory (or SSL_CERT_DIR)
+   when no CA bundle file exists, e.g. on Fedora (#151)
 
 2.5.0
  - base64_decode() raises an error for some invalid input instead of returning raw(0)

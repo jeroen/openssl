@@ -55,3 +55,9 @@ int MY_ECDSA_SIG_set0(ECDSA_SIG *sig, BIGNUM *r, BIGNUM *s);
 EVP_ENCODE_CTX *MY_EVP_ENCODE_CTX_new(void);
 void MY_EVP_ENCODE_CTX_free(EVP_ENCODE_CTX *ctx);
 #endif
+
+/* ML-DSA (FIPS 204) was added in OpenSSL 3.5 */
+#include <openssl/opensslconf.h>
+#if !defined(LIBRESSL_VERSION_NUMBER) && OPENSSL_VERSION_NUMBER >= 0x30500000L && !defined(OPENSSL_NO_ML_DSA)
+#define HAS_MLDSA 1
+#endif

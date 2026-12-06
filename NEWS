@@ -1,4 +1,6 @@
 2.6.0
+ - New mldsa_keygen() for post-quantum ML-DSA (FIPS 204) keys, supported by
+   signature_create() and signature_verify(). Requires OpenSSL 3.5 or newer.
  - aes_gcm_decrypt() gains a tag parameter
  - aes_gcm_encrypt() and aes_gcm_decrypt() gain an aad parameter (#147)
  - New aes_keywrap() and aes_keyunwrap() functions (RFC 3394) (#148)

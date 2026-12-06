@@ -54,3 +54,13 @@ ed25519_keygen <- function(){
   key <- .Call(R_keygen_ed25519)
   structure(key, class = c("key", "ed25519"))
 }
+
+#' @export
+#' @rdname keygen
+#' @useDynLib openssl R_keygen_mldsa
+#' @param variant which ML-DSA (FIPS 204) parameter set to use.
+#' Requires OpenSSL 3.5 or newer, see [openssl_config()].
+mldsa_keygen <- function(variant = c("ML-DSA-65", "ML-DSA-44", "ML-DSA-87")){
+  key <- .Call(R_keygen_mldsa, match.arg(variant))
+  structure(key, class = c("key", "mldsa"))
+}

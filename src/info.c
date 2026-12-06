@@ -25,7 +25,13 @@ SEXP R_openssl_config(void) {
   #ifdef OPENSSL_FIPS
   has_fips = 1;
   #endif
-  SEXP res = PROTECT(Rf_allocVector(VECSXP, 4));
+  int has_mldsa = 0;
+  #ifdef HAS_MLDSA
+  EVP_KEYMGMT *mgmt = EVP_KEYMGMT_fetch(NULL, "ML-DSA-65", NULL);
+  has_mldsa = mgmt != NULL;
+  EVP_KEYMGMT_free(mgmt);
+  #endif
+  SEXP res = PROTECT(Rf_allocVector(VECSXP, 5));
 #ifdef HAS_OPENSSL11_API
   SET_VECTOR_ELT(res, 0, Rf_mkString(OpenSSL_version(OPENSSL_VERSION)));
 #else
@@ -34,6 +40,7 @@ SEXP R_openssl_config(void) {
   SET_VECTOR_ELT(res, 1, Rf_ScalarLogical(has_ec));
   SET_VECTOR_ELT(res, 2, Rf_ScalarLogical(has_x25519));
   SET_VECTOR_ELT(res, 3, Rf_ScalarLogical(has_fips));
+  SET_VECTOR_ELT(res, 4, Rf_ScalarLogical(has_mldsa));
   UNPROTECT(1);
   return res;
 }

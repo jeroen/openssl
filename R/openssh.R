@@ -90,6 +90,17 @@ fpdata.ed25519 <- function(pubkey){
   })
 }
 
+#' @exportS3Method NULL
+fpdata.mldsa <- function(pubkey){
+  # Wire format from draft-sfluhrer-ssh-mldsa: string "ssh-mldsa-65", string key
+  data <- decompose(pubkey)
+  name <- sub("^ML-DSA-", "ssh-mldsa-", data$variant)
+  input <- list(charToRaw(name), data$pubkey)
+  lapply(input, function(x){
+    c(writeBin(length(x), raw(), endian = "big"), x)
+  })
+}
+
 #' @useDynLib openssl R_pubkey_type
 pubkey_type <- function(key){
   .Call(R_pubkey_type, key)
@@ -156,6 +167,15 @@ pubkey_decompose.x25519 <- pubkey_decompose.ed25519 <- function(x){
 
 priv_decompose.ed25519 <- priv_decompose.x25519 <- function(x){
   write_raw_key(x)
+}
+
+#' @useDynLib openssl R_mldsa_variant
+pubkey_decompose.mldsa <- function(x){
+  list(variant = .Call(R_mldsa_variant, x), pubkey = write_raw_pubkey(x))
+}
+
+priv_decompose.mldsa <- function(x){
+  c(pubkey_decompose.mldsa(derive_pubkey(x)), list(key = write_raw_key(x)))
 }
 
 privdata <- function(x, ...){

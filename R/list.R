@@ -22,6 +22,7 @@ as.list.pubkey <- function(x, ...){
    "dsa" = "ssh-dss",
    "ed25519" = "ssh-ed25519",
    "x25519" = "(no-ssh)",
+   "mldsa" = "(no-ssh)",
    "ecdsa" = paste0("ecdsa-sha2-nistp", substring(data$curve, 3)),
    stop("Unsupported keytype: ", type)
   )

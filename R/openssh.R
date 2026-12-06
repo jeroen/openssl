@@ -169,13 +169,22 @@ priv_decompose.ed25519 <- priv_decompose.x25519 <- function(x){
   write_raw_key(x)
 }
 
-#' @useDynLib openssl R_mldsa_variant
-pubkey_decompose.mldsa <- function(x){
-  list(variant = .Call(R_mldsa_variant, x), pubkey = write_raw_pubkey(x))
+#' @exportS3Method NULL
+fpdata.mlkem <- function(pubkey){
+  data <- decompose(pubkey)
+  input <- list(charToRaw(data$variant), data$pubkey)
+  lapply(input, function(x){
+    c(writeBin(length(x), raw(), endian = "big"), x)
+  })
 }
 
-priv_decompose.mldsa <- function(x){
-  c(pubkey_decompose.mldsa(derive_pubkey(x)), list(key = write_raw_key(x)))
+#' @useDynLib openssl R_pqc_variant
+pubkey_decompose.mldsa <- pubkey_decompose.mlkem <- function(x){
+  list(variant = .Call(R_pqc_variant, x), pubkey = write_raw_pubkey(x))
+}
+
+priv_decompose.mldsa <- priv_decompose.mlkem <- function(x){
+  c(decompose(derive_pubkey(x)), list(key = write_raw_key(x)))
 }
 
 privdata <- function(x, ...){

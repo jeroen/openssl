@@ -83,6 +83,19 @@ SEXP R_cert_pubkey(SEXP input){
   return res;
 }
 
+/* Post-quantum keys have no EVP_PKEY_base_id() so we look them up by name */
+static const char *pqc_keytype(EVP_PKEY *pkey){
+#ifdef HAS_MLDSA
+  if(EVP_PKEY_is_a(pkey, "ML-DSA-44") || EVP_PKEY_is_a(pkey, "ML-DSA-65") || EVP_PKEY_is_a(pkey, "ML-DSA-87"))
+    return "mldsa";
+#endif
+#ifdef HAS_MLKEM
+  if(EVP_PKEY_is_a(pkey, "ML-KEM-512") || EVP_PKEY_is_a(pkey, "ML-KEM-768") || EVP_PKEY_is_a(pkey, "ML-KEM-1024"))
+    return "mlkem";
+#endif
+  return NULL;
+}
+
 SEXP R_pubkey_type(SEXP input){
   BIO *mem = BIO_new_mem_buf(RAW(input), LENGTH(input));
   EVP_PKEY *pkey = d2i_PUBKEY_bio(mem, NULL);
@@ -90,12 +103,11 @@ SEXP R_pubkey_type(SEXP input){
   if(!pkey)
     return R_NilValue;
   const char *keytype;
-#ifdef HAS_MLDSA
-  if(EVP_PKEY_is_a(pkey, "ML-DSA-44") || EVP_PKEY_is_a(pkey, "ML-DSA-65") || EVP_PKEY_is_a(pkey, "ML-DSA-87")){
+  const char *pqtype = pqc_keytype(pkey);
+  if(pqtype){
     EVP_PKEY_free(pkey);
-    return Rf_mkString("mldsa");
+    return Rf_mkString(pqtype);
   }
-#endif
   switch(EVP_PKEY_base_id(pkey)){
   case EVP_PKEY_RSA:
     keytype = "rsa";
@@ -141,13 +153,11 @@ SEXP R_pubkey_bitsize(SEXP input){
     return R_NilValue;
   int size = 0;
   const BIGNUM * val;
-#ifdef HAS_MLDSA
-  if(EVP_PKEY_is_a(pkey, "ML-DSA-44") || EVP_PKEY_is_a(pkey, "ML-DSA-65") || EVP_PKEY_is_a(pkey, "ML-DSA-87")){
+  if(pqc_keytype(pkey)){
     size = EVP_PKEY_get_security_bits(pkey);
     EVP_PKEY_free(pkey);
     return Rf_ScalarInteger(size);
   }
-#endif
   switch(EVP_PKEY_base_id(pkey)){
   case EVP_PKEY_RSA:
     MY_RSA_get0_key(EVP_PKEY_get1_RSA(pkey), &val, NULL, NULL);

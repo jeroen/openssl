@@ -8,6 +8,11 @@
 #' stored or sent along with the encrypted data. Each of these outputs is required to decrypt
 #' the data with the corresponding private key.
 #'
+#' With a post-quantum ML-KEM key (see [mlkem_keygen()]) the session key is not
+#' encrypted but derived with [kem_encapsulate()]: the `session` output then holds
+#' the KEM ciphertext, from which the private key holder recovers the same session
+#' key with [kem_decapsulate()]. The data is encrypted with AES-256-CBC in both cases.
+#'
 #' @useDynLib openssl R_envelope_encrypt
 #' @aliases envelope
 #' @references <https://wiki.openssl.org/index.php/EVP_Asymmetric_Encryption_and_Decryption_of_an_Envelope>
@@ -30,8 +35,14 @@
 #' stopifnot(identical(msg, orig))
 encrypt_envelope <- function(data, pubkey = my_pubkey()){
   pk <- read_pubkey(pubkey)
-  stopifnot(inherits(pk, "rsa"))
   data <- path_or_raw(data)
+  if(inherits(pk, "mlkem")){
+    kem <- kem_encapsulate(pk)
+    iv <- rand_bytes(16)
+    out <- aes_cbc_encrypt(data, key = kem$secret, iv = iv)
+    return(list(iv = iv, session = kem$ciphertext, data = as.vector(out)))
+  }
+  stopifnot(inherits(pk, "rsa"))
   out <- .Call(R_envelope_encrypt, data, pk)
   structure(out, names = c("iv", "session", "data"))
 }
@@ -41,9 +52,13 @@ encrypt_envelope <- function(data, pubkey = my_pubkey()){
 #' @rdname encrypt_envelope
 decrypt_envelope <- function(data, iv, session, key = my_key(), password){
   sk <- read_key(key, password = password)
-  stopifnot(inherits(sk, "rsa"))
   stopifnot(is.raw(iv))
   stopifnot(is.raw(session))
   data <- path_or_raw(data)
+  if(inherits(sk, "mlkem")){
+    secret <- kem_decapsulate(session, sk)
+    return(aes_cbc_decrypt(data, key = secret, iv = iv))
+  }
+  stopifnot(inherits(sk, "rsa"))
   .Call(R_envelope_decrypt, data, iv, session, sk)
 }

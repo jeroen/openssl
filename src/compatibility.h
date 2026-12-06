@@ -61,3 +61,8 @@ void MY_EVP_ENCODE_CTX_free(EVP_ENCODE_CTX *ctx);
 #if !defined(LIBRESSL_VERSION_NUMBER) && OPENSSL_VERSION_NUMBER >= 0x30500000L && !defined(OPENSSL_NO_ML_DSA)
 #define HAS_MLDSA 1
 #endif
+
+/* ML-KEM (FIPS 203) was added in OpenSSL 3.5 */
+#if !defined(LIBRESSL_VERSION_NUMBER) && OPENSSL_VERSION_NUMBER >= 0x30500000L && !defined(OPENSSL_NO_ML_KEM)
+#define HAS_MLKEM 1
+#endif

@@ -33,6 +33,12 @@ session key itself is encrypted using the given RSA key (see \code{\link[=rsa_en
 stored or sent along with the encrypted data. Each of these outputs is required to decrypt
 the data with the corresponding private key.
 }
+\details{
+With a post-quantum ML-KEM key (see \code{\link[=mlkem_keygen]{mlkem_keygen()}}) the session key is not
+encrypted but derived with \code{\link[=kem_encapsulate]{kem_encapsulate()}}: the \code{session} output then holds
+the KEM ciphertext, from which the private key holder recovers the same session
+key with \code{\link[=kem_decapsulate]{kem_decapsulate()}}. The data is encrypted with AES-256-CBC in both cases.
+}
 \examples{
 # Requires RSA key
 key <- rsa_keygen()

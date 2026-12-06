@@ -1,4 +1,7 @@
 2.6.0
+ - New mlkem_keygen() for post-quantum ML-KEM (FIPS 203) keys, with kem_encapsulate()
+   and kem_decapsulate(). encrypt_envelope() and decrypt_envelope() now support ML-KEM keys.
+   Requires OpenSSL 3.5 or newer.
  - New mldsa_keygen() for post-quantum ML-DSA (FIPS 204) keys, supported by
    signature_create() and signature_verify(). Requires OpenSSL 3.5 or newer.
  - aes_gcm_decrypt() gains a tag parameter

@@ -14,7 +14,5 @@
 #' and [openssl::bignum()] math methods for manually performing crypto
 #' calculations on large multibyte integers.
 #'@author Jeroen Ooms, Oliver Keyes
-#'@docType package
-#'@name openssl
 #'@aliases openssl openssl-package
-NULL
+"_PACKAGE"

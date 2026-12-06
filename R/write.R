@@ -54,6 +54,7 @@ der_export <- function(x, ...){
 }
 
 #' @useDynLib openssl R_pem_write_key
+#' @exportS3Method NULL
 pem_export.key <- function(x, password, ...){
   if(is.function(password))
     password <- password("Enter new passphrase (or hit ENTER for no password): ")
@@ -62,16 +63,19 @@ pem_export.key <- function(x, password, ...){
 }
 
 #' @useDynLib openssl R_pem_write_pubkey
+#' @exportS3Method NULL
 pem_export.pubkey <- function(x, ...){
   .Call(R_pem_write_pubkey, x)
 }
 
 #' @useDynLib openssl R_pem_write_cert
+#' @exportS3Method NULL
 pem_export.cert <- function(x, ...){
   .Call(R_pem_write_cert, x)
 }
 
 #' @useDynLib openssl R_pem_write_pkcs7
+#' @exportS3Method NULL
 pem_export.pkcs7 <- function(x, ...){
   .Call(R_pem_write_pkcs7, x)
 }
@@ -84,6 +88,7 @@ der_export.pubkey <- function(x, ...){
   unclass(x)
 }
 
+#' @exportS3Method NULL
 der_export.cert <- function(x, ...){
   unclass(x)
 }

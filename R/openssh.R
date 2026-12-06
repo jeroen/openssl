@@ -39,6 +39,7 @@ fpdata <- function(pubkey){
   UseMethod("fpdata")
 }
 
+#' @exportS3Method NULL
 fpdata.rsa <- function(pubkey){
   input <- c(list(charToRaw("ssh-rsa")), decompose(pubkey))
   lapply(input, function(x){
@@ -46,6 +47,7 @@ fpdata.rsa <- function(pubkey){
   })
 }
 
+#' @exportS3Method NULL
 fpdata.dsa <- function(pubkey){
   input <- c(list(charToRaw("ssh-dss")), decompose(pubkey))
   lapply(input, function(x){
@@ -53,6 +55,7 @@ fpdata.dsa <- function(pubkey){
   })
 }
 
+#' @exportS3Method NULL
 fpdata.ecdsa <- function(pubkey){
   bindata <- decompose(pubkey)
   nist_name <- bindata[[1]]
@@ -69,6 +72,7 @@ fpdata.ecdsa <- function(pubkey){
   })
 }
 
+#' @exportS3Method NULL
 fpdata.x25519 <- function(pubkey){
   buf <- write_raw_pubkey(pubkey)
   input <- c(list(charToRaw("ssh-x25519")), list(buf))
@@ -77,6 +81,7 @@ fpdata.x25519 <- function(pubkey){
   })
 }
 
+#' @exportS3Method NULL
 fpdata.ed25519 <- function(pubkey){
   buf <- write_raw_pubkey(pubkey)
   input <- c(list(charToRaw("ssh-ed25519")), list(buf))
@@ -99,10 +104,12 @@ decompose <- function(x, ...){
   UseMethod("decompose")
 }
 
+#' @exportS3Method NULL
 decompose.pubkey <- function(x, ...){
   UseMethod("pubkey_decompose")
 }
 
+#' @exportS3Method NULL
 decompose.key <- function(x, ...){
   UseMethod("priv_decompose")
 }

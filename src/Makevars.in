@@ -3,7 +3,12 @@ PKG_LIBS = -Lbcrypt -lstatbcrypt @libs@
 STATLIB = bcrypt/libstatbcrypt.a
 LIBBCRYPT = bcrypt/bcrypt_pbkdf.o bcrypt/blowfish.o
 
-all: clean
+all: $(SHLIB)
+
+# configure regenerates Makevars on every install, so this rebuilds all objects
+# whenever the OpenSSL flags may have changed (instead of 'all: clean', which raced
+# with make's up-to-date check and could delete the freshly linked $(SHLIB)).
+$(OBJECTS) $(LIBBCRYPT): Makevars
 
 $(SHLIB): $(OBJECTS) $(STATLIB)
 
@@ -12,3 +17,5 @@ $(STATLIB): $(LIBBCRYPT)
 
 clean:
 	rm -f $(OBJECTS) $(SHLIB) $(STATLIB) $(LIBBCRYPT)
+
+.PHONY: all clean

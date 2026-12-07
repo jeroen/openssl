@@ -5,7 +5,7 @@ output:
   html_document
 vignette: >
   %\VignetteIndexEntry{Post-quantum signatures and encryption}
-  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEngine{knitr::rmarkdown_notangle}
   \usepackage[utf8]{inputenc}
 ---
 

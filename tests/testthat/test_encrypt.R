@@ -29,3 +29,18 @@ test_that("envelopes with various rsa key sizes", {
     expect_equal(msg, orig)
   }
 })
+
+test_that("rsa envelopes with gcm", {
+  key <- rsa_keygen()
+  msg <- serialize(iris, NULL)
+  out <- encrypt_envelope(msg, key$pubkey, cipher = "gcm")
+  expect_length(out$iv, 12)
+  expect_length(out$data, length(msg) + 16)
+  expect_equal(decrypt_envelope(out$data, out$iv, out$session, key, cipher = "gcm"), msg)
+  expect_error(decrypt_envelope(out$data, out$iv, out$session, rsa_keygen(), cipher = "gcm"))
+  bad <- out$data
+  bad[1] <- xor(bad[1], as.raw(1))
+  expect_error(decrypt_envelope(bad, out$iv, out$session, key, cipher = "gcm"))
+  expect_error(encrypt_envelope(msg, key$pubkey, cipher = "ecb"))
+  expect_error(encrypt_envelope(msg, ec_keygen()$pubkey), "RSA or ML-KEM")
+})

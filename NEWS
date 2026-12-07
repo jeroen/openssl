@@ -1,16 +1,20 @@
-2.6.0
+3.0.0
+ - New mldsa_keygen() for post-quantum ML-DSA (FIPS 204) keys, supported by
+   signature_create() and signature_verify(). Requires OpenSSL 3.5 or newer.
  - New mlkem_keygen() for post-quantum ML-KEM (FIPS 203) keys, with kem_encapsulate()
    and kem_decapsulate(). encrypt_envelope() and decrypt_envelope() now support ML-KEM keys.
    Requires OpenSSL 3.5 or newer.
- - New mldsa_keygen() for post-quantum ML-DSA (FIPS 204) keys, supported by
-   signature_create() and signature_verify(). Requires OpenSSL 3.5 or newer.
+ - openssl_config() gains 'mldsa' and 'mlkem' fields to show post-quantum support
+ - New vignette on post-quantum signatures and encryption
+ - ca_bundle() now also reads certificates from the system CA directory (or SSL_CERT_DIR)
+   when no CA bundle file exists, e.g. on Fedora (#151)
+
+2.6.0
  - aes_gcm_decrypt() gains a tag parameter
  - aes_gcm_encrypt() and aes_gcm_decrypt() gain an aad parameter (#147)
  - New aes_keywrap() and aes_keyunwrap() functions (RFC 3394) (#148)
  - The oaep parameter of rsa_encrypt() and rsa_decrypt() now accepts a hash name, e.g. "sha256" (#149)
  - Fix reading PKCS12 files with an empty password (#144)
- - ca_bundle() now also reads certificates from the system CA directory (or SSL_CERT_DIR)
-   when no CA bundle file exists, e.g. on Fedora (#151)
 
 2.5.0
  - base64_decode() raises an error for some invalid input instead of returning raw(0)

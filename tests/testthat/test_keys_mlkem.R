@@ -46,11 +46,22 @@ test_that("roundtrip pem/der format", {
 test_that("envelope encryption", {
   msg <- serialize(iris, NULL)
   out <- encrypt_envelope(msg, pk1)
-  expect_length(out$iv, 16)
+  expect_length(out$iv, 12)
+  expect_length(out$data, length(msg) + 16)
   expect_length(out$session, 1088)
   expect_equal(decrypt_envelope(out$data, out$iv, out$session, sk1), msg)
+  # Wrong key (implicit rejection gives a random secret) or tampering must fail GCM auth
   expect_error(decrypt_envelope(out$data, out$iv, out$session, mlkem_keygen()))
+  bad <- out$data
+  bad[1] <- xor(bad[1], as.raw(1))
+  expect_error(decrypt_envelope(bad, out$iv, out$session, sk1))
+  expect_error(decrypt_envelope(out$data[1:10], out$iv, out$session, sk1), "too short")
   expect_error(encrypt_envelope(msg, mlkem_keygen("ML-KEM-512")$pubkey), NA)
+
+  # Unauthenticated cbc is still available
+  out <- encrypt_envelope(msg, pk1, cipher = "cbc")
+  expect_length(out$iv, 16)
+  expect_equal(decrypt_envelope(out$data, out$iv, out$session, sk1, cipher = "cbc"), msg)
 })
 
 test_that("mlkem_keygen works", {

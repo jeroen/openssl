@@ -6,9 +6,16 @@
 \alias{decrypt_envelope}
 \title{Envelope encryption}
 \usage{
-encrypt_envelope(data, pubkey = my_pubkey())
+encrypt_envelope(data, pubkey = my_pubkey(), cipher = c("gcm", "cbc"))
 
-decrypt_envelope(data, iv, session, key = my_key(), password)
+decrypt_envelope(
+  data,
+  iv,
+  session,
+  key = my_key(),
+  password,
+  cipher = c("gcm", "cbc")
+)
 }
 \arguments{
 \item{data}{raw data vector or file path for message to be signed.
@@ -16,7 +23,9 @@ If \code{hash == NULL} then \code{data} must be a hash string or raw vector.}
 
 \item{pubkey}{public key or file path. See \code{\link[=read_pubkey]{read_pubkey()}}.}
 
-\item{iv}{16 byte raw vector returned by \code{encrypt_envelope}.}
+\item{cipher}{either \code{"gcm"} (default) or \code{"cbc"}, see details.}
+
+\item{iv}{raw vector returned by \code{encrypt_envelope} (16 bytes for CBC, 12 bytes for GCM).}
 
 \item{session}{raw vector with encrypted session key as returned by \code{encrypt_envelope}.}
 
@@ -37,7 +46,24 @@ the data with the corresponding private key.
 With a post-quantum ML-KEM key (see \code{\link[=mlkem_keygen]{mlkem_keygen()}}) the session key is not
 encrypted but derived with \code{\link[=kem_encapsulate]{kem_encapsulate()}}: the \code{session} output then holds
 the KEM ciphertext, from which the private key holder recovers the same session
-key with \code{\link[=kem_decapsulate]{kem_decapsulate()}}. The data is encrypted with AES-256-CBC in both cases.
+key with \code{\link[=kem_decapsulate]{kem_decapsulate()}}.
+
+The \code{cipher} parameter selects the AES-256 mode used to encrypt the data. The
+same \code{cipher} must be passed to \code{decrypt_envelope()}, because it is not stored
+in the envelope.
+\itemize{
+\item \code{"gcm"} (default): authenticated AES-256-GCM with a 12 byte IV. The 16 byte
+authentication tag is appended to the encrypted \code{data}, i.e. the last 16 bytes
+of \code{data} are the tag. Decryption fails if the key is wrong or the data was
+modified. With RSA the session key is encrypted with OAEP padding
+(\code{rsa_encrypt(key, pubkey, oaep = TRUE)}).
+\item \code{"cbc"}: AES-256-CBC with a 16 byte IV. The data is not authenticated, so
+decryption with the wrong key or of modified data may fail with an error
+or may return garbage. With RSA the session key is encrypted with PKCS #1 v1.5
+padding, as in OpenSSL's \code{EVP_SealInit()}. This was the only format in
+openssl versions before 3.0.0: use \code{cipher = "cbc"} to decrypt such legacy
+envelopes.
+}
 }
 \examples{
 # Requires RSA key
@@ -51,6 +77,11 @@ str(out)
 
 # Decrypt
 orig <- decrypt_envelope(out$data, out$iv, out$session, key)
+stopifnot(identical(msg, orig))
+
+# Legacy (unauthenticated) CBC envelopes
+out <- encrypt_envelope(msg, pubkey, cipher = "cbc")
+orig <- decrypt_envelope(out$data, out$iv, out$session, key, cipher = "cbc")
 stopifnot(identical(msg, orig))
 }
 \references{

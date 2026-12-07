@@ -4,6 +4,9 @@
  - New mlkem_keygen() for post-quantum ML-KEM (FIPS 203) keys, with kem_encapsulate()
    and kem_decapsulate(). encrypt_envelope() and decrypt_envelope() now support ML-KEM keys.
    Requires OpenSSL 3.5 or newer.
+ - BREAKING: encrypt_envelope() and decrypt_envelope() now use authenticated AES-256-GCM
+   by default, with the authentication tag appended to the ciphertext. They gain a 'cipher'
+   parameter: use cipher = 'cbc' to decrypt envelopes created with earlier versions.
  - openssl_config() gains 'mldsa' and 'mlkem' fields to show post-quantum support
  - New vignette on post-quantum signatures and encryption
  - ca_bundle() now also reads certificates from the system CA directory (or SSL_CERT_DIR)

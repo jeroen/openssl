@@ -14,19 +14,20 @@
 #' key with [kem_decapsulate()].
 #'
 #' The `cipher` parameter selects the AES-256 mode used to encrypt the data. The
-#' default depends on the key type: `"cbc"` for RSA keys (for compatibility with
-#' earlier versions of this package) and `"gcm"` for ML-KEM keys. The same `cipher`
-#' must be passed to `decrypt_envelope()`, because it is not stored in the envelope.
+#' same `cipher` must be passed to `decrypt_envelope()`, because it is not stored
+#' in the envelope.
 #'
-#'  - `"cbc"`: AES-256-CBC with a 16 byte IV. The data is not authenticated, so
-#'    decryption with the wrong key or of modified data may fail with an error
-#'    or may return garbage. With RSA the session key is encrypted with PKCS #1 v1.5
-#'    padding, as in OpenSSL's `EVP_SealInit()`.
-#'  - `"gcm"`: authenticated AES-256-GCM with a 12 byte IV. The 16 byte
+#'  - `"gcm"` (default): authenticated AES-256-GCM with a 12 byte IV. The 16 byte
 #'    authentication tag is appended to the encrypted `data`, i.e. the last 16 bytes
 #'    of `data` are the tag. Decryption fails if the key is wrong or the data was
 #'    modified. With RSA the session key is encrypted with OAEP padding
 #'    (`rsa_encrypt(key, pubkey, oaep = TRUE)`).
+#'  - `"cbc"`: AES-256-CBC with a 16 byte IV. The data is not authenticated, so
+#'    decryption with the wrong key or of modified data may fail with an error
+#'    or may return garbage. With RSA the session key is encrypted with PKCS #1 v1.5
+#'    padding, as in OpenSSL's `EVP_SealInit()`. This was the only format in
+#'    openssl versions before 3.0.0: use `cipher = "cbc"` to decrypt such legacy
+#'    envelopes.
 #'
 #' @useDynLib openssl R_envelope_encrypt
 #' @aliases envelope
@@ -36,8 +37,7 @@
 #' @inheritParams signature_create
 #' @param iv raw vector returned by `encrypt_envelope` (16 bytes for CBC, 12 bytes for GCM).
 #' @param session raw vector with encrypted session key as returned by `encrypt_envelope`.
-#' @param cipher either `"cbc"` or `"gcm"`, see details. If `NULL` the default
-#' depends on the key type: `"cbc"` for RSA and `"gcm"` for ML-KEM.
+#' @param cipher either `"gcm"` (default) or `"cbc"`, see details.
 #' @examples # Requires RSA key
 #' key <- rsa_keygen()
 #' pubkey <- key$pubkey
@@ -51,14 +51,15 @@
 #' orig <- decrypt_envelope(out$data, out$iv, out$session, key)
 #' stopifnot(identical(msg, orig))
 #'
-#' # Authenticated encryption
-#' out <- encrypt_envelope(msg, pubkey, cipher = "gcm")
-#' orig <- decrypt_envelope(out$data, out$iv, out$session, key, cipher = "gcm")
+#' # Legacy (unauthenticated) CBC envelopes
+#' out <- encrypt_envelope(msg, pubkey, cipher = "cbc")
+#' orig <- decrypt_envelope(out$data, out$iv, out$session, key, cipher = "cbc")
 #' stopifnot(identical(msg, orig))
-encrypt_envelope <- function(data, pubkey = my_pubkey(), cipher = NULL){
+encrypt_envelope <- function(data, pubkey = my_pubkey(), cipher = c("gcm", "cbc")){
   pk <- read_pubkey(pubkey)
   data <- path_or_raw(data)
-  cipher <- envelope_cipher(cipher, pk)
+  cipher <- match.arg(cipher)
+  check_envelope_key(pk)
   if(inherits(pk, "mlkem")){
     kem <- kem_encapsulate(pk)
     secret <- kem$secret
@@ -85,12 +86,13 @@ encrypt_envelope <- function(data, pubkey = my_pubkey(), cipher = NULL){
 #' @useDynLib openssl R_envelope_decrypt
 #' @export
 #' @rdname encrypt_envelope
-decrypt_envelope <- function(data, iv, session, key = my_key(), password, cipher = NULL){
+decrypt_envelope <- function(data, iv, session, key = my_key(), password, cipher = c("gcm", "cbc")){
   sk <- read_key(key, password = password)
   stopifnot(is.raw(iv))
   stopifnot(is.raw(session))
   data <- path_or_raw(data)
-  cipher <- envelope_cipher(cipher, sk)
+  cipher <- match.arg(cipher)
+  check_envelope_key(sk)
   if(inherits(sk, "mlkem")){
     secret <- kem_decapsulate(session, sk)
   } else if(cipher == "gcm"){
@@ -108,10 +110,7 @@ decrypt_envelope <- function(data, iv, session, key = my_key(), password, cipher
   }
 }
 
-envelope_cipher <- function(cipher, key){
+check_envelope_key <- function(key){
   if(!inherits(key, c("rsa", "mlkem")))
     stop("Envelope encryption requires an RSA or ML-KEM key")
-  if(is.null(cipher))
-    return(if(inherits(key, "mlkem")) "gcm" else "cbc")
-  match.arg(cipher, c("cbc", "gcm"))
 }

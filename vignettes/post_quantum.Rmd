@@ -83,7 +83,7 @@ print(key)
 
 #### Envelope encryption
 
-The easiest way to encrypt data with ML-KEM is `encrypt_envelope()`, which works the same way as for RSA keys: it generates a session key, encrypts the data with AES-256, and returns everything the receiver needs to decrypt it. With ML-KEM the data is encrypted with authenticated AES-256-GCM, so decryption fails if the wrong key is used or the data was modified.
+The easiest way to encrypt data with ML-KEM is `encrypt_envelope()`, which works the same way as for RSA keys: it generates a session key, encrypts the data with AES-256, and returns everything the receiver needs to decrypt it. By default the data is encrypted with authenticated AES-256-GCM, so decryption fails if the wrong key is used or the data was modified.
 
 ```{r}
 msg <- serialize(iris, NULL)

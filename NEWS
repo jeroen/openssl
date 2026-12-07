@@ -2,11 +2,11 @@
  - New mldsa_keygen() for post-quantum ML-DSA (FIPS 204) keys, supported by
    signature_create() and signature_verify(). Requires OpenSSL 3.5 or newer.
  - New mlkem_keygen() for post-quantum ML-KEM (FIPS 203) keys, with kem_encapsulate()
-   and kem_decapsulate(). encrypt_envelope() and decrypt_envelope() now support ML-KEM keys
-   (using authenticated AES-256-GCM).
- - encrypt_envelope() and decrypt_envelope() gain a 'cipher' parameter to choose between
-   AES-256-CBC and authenticated AES-256-GCM. Defaults to 'cbc' for RSA and 'gcm' for ML-KEM.
+   and kem_decapsulate(). encrypt_envelope() and decrypt_envelope() now support ML-KEM keys.
    Requires OpenSSL 3.5 or newer.
+ - BREAKING: encrypt_envelope() and decrypt_envelope() now use authenticated AES-256-GCM
+   by default, with the authentication tag appended to the ciphertext. They gain a 'cipher'
+   parameter: use cipher = 'cbc' to decrypt envelopes created with earlier versions.
  - openssl_config() gains 'mldsa' and 'mlkem' fields to show post-quantum support
  - New vignette on post-quantum signatures and encryption
  - ca_bundle() now also reads certificates from the system CA directory (or SSL_CERT_DIR)

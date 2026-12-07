@@ -22,9 +22,9 @@ jobs:
           - {os: windows-latest, r: 'release', ssl_backend: 'openssl'}
           - {os: windows-11-arm, r: 'release'}
           - {os: windows-latest,   r: 'devel'}
-          - {os: ubuntu-latest,   r: 'devel', http-user-agent: 'release'}
-          - {os: ubuntu-latest,   r: 'release'}
-          - {os: ubuntu-latest,   r: 'oldrel-1'}
+          - {os: ubuntu-24.04,   r: 'devel', http-user-agent: 'release'}
+          - {os: ubuntu-24.04,   r: 'release'}
+          - {os: ubuntu-24.04,   r: 'oldrel-1'}
           - {os: macOS-26-intel,   r: 'release'}
           - {os: macOS-latest,    r: 'release'}
     env:
